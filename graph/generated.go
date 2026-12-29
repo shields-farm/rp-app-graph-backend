@@ -107,6 +107,7 @@ type ComplexityRoot struct {
 		AddExerciseToDay    func(childComplexity int, dayID int, exercise model.DayExerciseInput) int
 		AddMicro            func(childComplexity int, mesoKey string) int
 		AddSet              func(childComplexity int, dayID int, dayExerciseID int, position int) int
+		CloneMesocycle      func(childComplexity int, sourceKey string, name *string, sourceWeek *int, weeks *int, changes []*model.PriorityChange) int
 		CreateExercise      func(childComplexity int, payload json.RawMessage) int
 		CreateMesocycle     func(childComplexity int, payload json.RawMessage) int
 		CreateTemplate      func(childComplexity int, payload json.RawMessage) int
@@ -185,6 +186,7 @@ type ComplexityRoot struct {
 type MutationResolver interface {
 	SetPriorities(ctx context.Context, mesoKey string, changes []*model.PriorityChange) ([]*model.MuscleGroupPriority, error)
 	CreateMesocycle(ctx context.Context, payload json.RawMessage) (*model.Mesocycle, error)
+	CloneMesocycle(ctx context.Context, sourceKey string, name *string, sourceWeek *int, weeks *int, changes []*model.PriorityChange) (*model.Mesocycle, error)
 	UpdateMesocycle(ctx context.Context, key string, payload json.RawMessage) (*model.Mesocycle, error)
 	DeleteMesocycle(ctx context.Context, key string) (bool, error)
 	AddMicro(ctx context.Context, mesoKey string) (*model.Mesocycle, error)
@@ -543,6 +545,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.AddSet(childComplexity, args["dayId"].(int), args["dayExerciseId"].(int), args["position"].(int)), true
+	case "Mutation.cloneMesocycle":
+		if e.ComplexityRoot.Mutation.CloneMesocycle == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_cloneMesocycle_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CloneMesocycle(childComplexity, args["sourceKey"].(string), args["name"].(*string), args["sourceWeek"].(*int), args["weeks"].(*int), args["changes"].([]*model.PriorityChange)), true
 	case "Mutation.createExercise":
 		if e.ComplexityRoot.Mutation.CreateExercise == nil {
 			break
@@ -1478,6 +1491,52 @@ func (ec *executionContext) field_Mutation_addSet_args(ctx context.Context, rawA
 		return nil, err
 	}
 	args["position"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_cloneMesocycle_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "sourceKey",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["sourceKey"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "name",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["name"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sourceWeek",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["sourceWeek"] = arg2
+	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "weeks",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["weeks"] = arg3
+	arg4, err := graphql.ProcessArgField(ctx, rawArgs, "changes",
+		func(ctx context.Context, v any) ([]*model.PriorityChange, error) {
+			return ec.unmarshalOPriorityChange2ᚕᚖgithubᚗcomᚋshieldsᚑfarmᚋrpᚑappᚑgraphᚑbackendᚋgraphᚋmodelᚐPriorityChangeᚄ(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["changes"] = arg4
 	return args, nil
 }
 
@@ -3128,6 +3187,50 @@ func (ec *executionContext) fieldContext_Mutation_createMesocycle(ctx context.Co
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_createMesocycle_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_cloneMesocycle(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_cloneMesocycle(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CloneMesocycle(ctx, fc.Args["sourceKey"].(string), fc.Args["name"].(*string), fc.Args["sourceWeek"].(*int), fc.Args["weeks"].(*int), fc.Args["changes"].([]*model.PriorityChange))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Mesocycle) graphql.Marshaler {
+			return ec.marshalNMesocycle2ᚖgithubᚗcomᚋshieldsᚑfarmᚋrpᚑappᚑgraphᚑbackendᚋgraphᚋmodelᚐMesocycle(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_cloneMesocycle(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Mesocycle(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_cloneMesocycle_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -6791,6 +6894,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "cloneMesocycle":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_cloneMesocycle(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "updateMesocycle":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_updateMesocycle(ctx, field)
@@ -8521,6 +8631,23 @@ func (ec *executionContext) marshalOMesocycle2ᚖgithubᚗcomᚋshieldsᚑfarm�
 		return graphql.Null
 	}
 	return ec._Mesocycle(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOPriorityChange2ᚕᚖgithubᚗcomᚋshieldsᚑfarmᚋrpᚑappᚑgraphᚑbackendᚋgraphᚋmodelᚐPriorityChangeᚄ(ctx context.Context, v any) ([]*model.PriorityChange, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.PriorityChange, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNPriorityChange2ᚖgithubᚗcomᚋshieldsᚑfarmᚋrpᚑappᚑgraphᚑbackendᚋgraphᚋmodelᚐPriorityChange(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
 }
 
 func (ec *executionContext) unmarshalOSetType2ᚖgithubᚗcomᚋshieldsᚑfarmᚋrpᚑappᚑgraphᚑbackendᚋgraphᚋmodelᚐSetType(ctx context.Context, v any) (*model.SetType, error) {
