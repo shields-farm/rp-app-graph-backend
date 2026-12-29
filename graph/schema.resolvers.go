@@ -11,6 +11,7 @@ import (
 	"fmt"
 
 	"github.com/shields-farm/rp-app-graph-backend/graph/model"
+	"github.com/shields-farm/rp-app-graph-backend/internal/rp"
 )
 
 // SetPriorities is the resolver for the setPriorities field.
@@ -46,6 +47,38 @@ func (r *mutationResolver) CreateMesocycle(ctx context.Context, payload json.Raw
 		return nil, err
 	}
 	raw, err := c.CreateMesocycle(ctx, payload)
+	if err != nil {
+		return nil, errToGraphQL(err)
+	}
+	return decodeMesocycle(raw)
+}
+
+// CloneMesocycle is the resolver for the cloneMesocycle field.
+func (r *mutationResolver) CloneMesocycle(ctx context.Context, sourceKey string, name *string, sourceWeek *int, weeks *int, changes []*model.PriorityChange) (*model.Mesocycle, error) {
+	c, err := r.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	opts := rp.CloneOptions{}
+	if name != nil {
+		opts.Name = *name
+	}
+	if sourceWeek != nil {
+		opts.SourceWeek = *sourceWeek
+	}
+	if weeks != nil {
+		opts.Weeks = *weeks
+	}
+	if len(changes) > 0 {
+		opts.Priorities = map[string]string{}
+		for _, p := range changes {
+			if !p.Tier.IsValid() {
+				return nil, fmt.Errorf("invalid tier %q", p.Tier)
+			}
+			opts.Priorities[p.MuscleGroup] = string(p.Tier)
+		}
+	}
+	raw, err := c.CloneMesocycle(ctx, sourceKey, opts)
 	if err != nil {
 		return nil, errToGraphQL(err)
 	}

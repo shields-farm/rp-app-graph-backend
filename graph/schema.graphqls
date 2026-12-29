@@ -185,6 +185,31 @@ type Mutation {
   priorities — the shape the web app sends)."""
   createMesocycle(payload: JSON!): Mesocycle!
 
+  """Clone an existing mesocycle into a brand-new one.
+
+  Reads the source mesocycle, copies its workout structure (day labels plus the
+  exercise slot order) from one week, carries or overrides the priority map, and
+  POSTs the new mesocycle with `sourceMesoId` set — the same path the web app's
+  "copy a mesocycle" flow takes. RP generates set/weight prescriptions for the
+  new block itself, so nothing about sets is copied.
+
+  This is the server-side equivalent of the app's copy screen: the app builds a
+  client-side draft and re-submits it; this does the same thing in one call.
+  """
+  cloneMesocycle(
+    """Key of the mesocycle to copy from."""
+    sourceKey: String!
+    """Name for the new mesocycle. Defaults to the source's name."""
+    name: String
+    """Zero-based week index to copy the workout structure from. Defaults to 0."""
+    sourceWeek: Int
+    """Week count for the new block. Defaults to the source's week count."""
+    weeks: Int
+    """Optional priority overrides applied on top of the source's map (full
+    map is still sent — the upstream rejects partials)."""
+    changes: [PriorityChange!]
+  ): Mesocycle!
+
   """Update mesocycle metadata."""
   updateMesocycle(key: String!, payload: JSON!): Mesocycle!
   deleteMesocycle(key: String!): Boolean!
